@@ -28,6 +28,7 @@ gh auth login
 # define env yourself
 export GITHUB_OWNER="$(gh api user --jq .login)"
 export GITHUB_TOKEN="$(gh auth token)"
+export REST_API_BEARER="$GITHUB_TOKEN"
 export TF_VAR_GITHUB_OWNER="${GITHUB_OWNER}"
 export TF_VAR_DOCKERHUB_USERNAME="..."
 export TF_VAR_DOCKERHUB_TOKEN="..."

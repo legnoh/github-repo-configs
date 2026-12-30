@@ -73,6 +73,7 @@ jobs:
       run: ./setup.sh
       env:
         GITHUB_TOKEN: ${{ steps.github-app.outputs.token }}
+        REST_API_BEARER: ${{ steps.github-app.outputs.token }}
         GITHUB_OWNER: ${{ github.repository_owner }}
         TF_VAR_GITHUB_OWNER: ${{ github.repository_owner }}
         TF_VAR_BUMP_BOT_PRIVATEKEY: ${{ secrets.BUMP_BOT_PRIVATEKEY }}
@@ -80,18 +81,12 @@ jobs:
         TF_VAR_DOCKERHUB_USERNAME: ${{ vars.DOCKERHUB_USERNAME }}
         TF_VAR_DOCKERHUB_TOKEN: ${{ secrets.DOCKERHUB_TOKEN }}
 
-    - name: Sync automerge Actions policy
-      if: github.event_name != 'pull_request'
-      run: bash sync-automerge-policy.sh
-      env:
-        GITHUB_TOKEN: ${{ steps.github-app.outputs.token }}
-        GITHUB_OWNER: ${{ github.repository_owner }}
-
     - name: TF apply
       if: github.event_name != 'pull_request'
       run: tofu apply -auto-approve
       env:
         GITHUB_TOKEN: ${{ steps.github-app.outputs.token }}
+        REST_API_BEARER: ${{ steps.github-app.outputs.token }}
         GITHUB_OWNER: ${{ github.repository_owner }}
         TF_VAR_GITHUB_OWNER: ${{ github.repository_owner }}
         TF_VAR_BUMP_BOT_PRIVATEKEY: ${{ secrets.BUMP_BOT_PRIVATEKEY }}
