@@ -73,6 +73,7 @@ jobs:
       run: ./setup.sh
       env:
         GITHUB_TOKEN: ${{ steps.github-app.outputs.token }}
+        REST_API_BEARER: ${{ steps.github-app.outputs.token }}
         GITHUB_OWNER: ${{ github.repository_owner }}
         TF_VAR_GITHUB_OWNER: ${{ github.repository_owner }}
         TF_VAR_BUMP_BOT_PRIVATEKEY: ${{ secrets.BUMP_BOT_PRIVATEKEY }}
@@ -85,6 +86,7 @@ jobs:
       run: tofu apply -auto-approve
       env:
         GITHUB_TOKEN: ${{ steps.github-app.outputs.token }}
+        REST_API_BEARER: ${{ steps.github-app.outputs.token }}
         GITHUB_OWNER: ${{ github.repository_owner }}
         TF_VAR_GITHUB_OWNER: ${{ github.repository_owner }}
         TF_VAR_BUMP_BOT_PRIVATEKEY: ${{ secrets.BUMP_BOT_PRIVATEKEY }}

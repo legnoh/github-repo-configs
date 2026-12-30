@@ -27,6 +27,8 @@ else
   export GITHUB_OWNER=${GITHUB_OWNER:?}
 fi
 export TF_VAR_GITHUB_OWNER=${GITHUB_OWNER}
+REST_API_BEARER=${REST_API_BEARER:-$(gh auth token)}
+export REST_API_BEARER
 
 gh auth status
 echo "------------------"
@@ -144,6 +146,10 @@ do
     elif [[ ${annotate} == '< ' ]]; then
       echo "state rm: ${repo}"
       tofu state rm "module.repos[\"${repo}\"]"
+      policy_address="restapi_object.automerge_policy[\"${repo}\"]"
+      if [[ -n $(tofu state list "$policy_address") ]]; then
+        tofu state rm "$policy_address"
+      fi
     fi
 
 done < ./tmp/repos.diff
@@ -180,3 +186,24 @@ do
   fi
 
 done < ./tmp/repo_names_gh
+
+echo "Step5: Import existing automerge Actions policies"
+policy_state=$(tofu state list)
+while IFS= read -r repo
+do
+  address="restapi_object.automerge_policy[\"${repo}\"]"
+  if grep -Fxq "$address" <<< "$policy_state"; then
+    continue
+  fi
+
+  endpoint="/repos/${GITHUB_OWNER}/${repo}/actions/policies"
+  ids=$(set -o pipefail; gh api --paginate -H 'X-GitHub-Api-Version: 2026-03-10' "$endpoint" \
+    | jq -r '.policies[] | select(.name == "Allow pull_request_target for automerge") | .id')
+  if [[ "$ids" == *$'\n'* ]]; then
+    echo "${repo}: multiple automerge Actions policies found" >&2
+    exit 1
+  fi
+  if [[ -n "$ids" ]]; then
+    tofu import "$address" "${endpoint}/${ids}"
+  fi
+done < <(jq -r '.repos[] | select(.topics | index("no-automerge") | not) | .name' repos.auto.tfvars.json)
